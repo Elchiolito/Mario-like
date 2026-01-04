@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="fr-FR">
+	<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<meta charset="utf-8" />
+		<title>
+		</title>
+		<style>
+			body { line-height:116%; widows:0; orphans:0; font-family:Aptos; font-size:12pt }
+			p { margin:0pt 0pt 8pt }
+@media (max-width: 900px) { 
+img { 
+   max-width: 100%;
+   height: auto;
+}
+
+.table-container {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+td, th {
+    padding: 8px;
+    text-align: left;
+    border: 1px solid #ddd;
+}
+}	
+
+
+		</style>
+	</head>
+	<body>
+			<p style="page-break-before:always">
+				&lt;!DOCTYPE html&gt;
+			</p>
+			<p style="margin-top:8pt">
+				&lt;html lang="fr"&gt;
+			</p>
+			<p style="margin-top:8pt">
+				&lt;head&gt;
+			</p>
+			<p style="margin-top:8pt">
+				&lt;meta charset="UTF-8"&gt;
+			</p>
+			<p style="margin-top:8pt">
+				&lt;meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"&gt;
+			</p>
+			<p style="margin-top:8pt">
+				&lt;title&gt;Mario-like&lt;/title&gt;
+			</p>
+			<p style="margin-top:8pt">
+				&lt;style&gt;
+			</p>
+			<p style="margin-top:8pt">
+				body {
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; margin: 0;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; background: #5c94fc;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; overflow: hidden;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; touch-action: none;
+			</p>
+			<p style="margin-top:8pt">
+				}
+			</p>
+			<p style="margin-top:8pt">
+				canvas { display: block; }
+			</p>
+			<p style="margin-top:8pt">
+				button {
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; position: fixed;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; bottom: 20px;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; width: 70px;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; height: 70px;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; border-radius: 50%;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; border: none;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; font-size: 30px;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; background: rgba(255,255,255,0.7);
+			</p>
+			<p style="margin-top:8pt">
+				}
+			</p>
+			<p style="margin-top:8pt">
+				#left { left: 20px; }
+			</p>
+			<p style="margin-top:8pt">
+				#right { left: 110px; }
+			</p>
+			<p style="margin-top:8pt">
+				#jump { right: 30px; }
+			</p>
+			<p style="margin-top:8pt">
+				&lt;/style&gt;
+			</p>
+			<p style="margin-top:8pt">
+				&lt;/head&gt;
+			</p>
+			<p style="margin-top:8pt">
+				&lt;body&gt;
+			</p>
+			<p>
+				&#xa0;
+			</p>
+			<p style="margin-top:8pt">
+				&lt;canvas id="game"&gt;&lt;/canvas&gt;
+			</p>
+			<p style="margin-top:8pt">
+				&lt;button id="left"&gt;⬅️&lt;/button&gt;
+			</p>
+			<p style="margin-top:8pt">
+				&lt;button id="right"&gt;➡️&lt;/button&gt;
+			</p>
+			<p style="margin-top:8pt">
+				&lt;button id="jump"&gt;⬆️&lt;/button&gt;
+			</p>
+			<p>
+				&#xa0;
+			</p>
+			<p style="margin-top:8pt">
+				&lt;script&gt;
+			</p>
+			<p style="margin-top:8pt">
+				const canvas = document.getElementById("game");
+			</p>
+			<p style="margin-top:8pt">
+				const ctx = canvas.getContext("2d");
+			</p>
+			<p style="margin-top:8pt">
+				canvas.width = innerWidth;
+			</p>
+			<p style="margin-top:8pt">
+				canvas.height = innerHeight;
+			</p>
+			<p>
+				&#xa0;
+			</p>
+			<p style="margin-top:8pt">
+				const gravity = 0.7;
+			</p>
+			<p style="margin-top:8pt">
+				const groundY = canvas.height - 80;
+			</p>
+			<p style="margin-top:8pt">
+				let cameraX = 0;
+			</p>
+			<p style="margin-top:8pt">
+				let gameOver = false;
+			</p>
+			<p style="margin-top:8pt">
+				let win = false;
+			</p>
+			<p style="margin-top:8pt">
+				let score = 0;
+			</p>
+			<p style="margin-top:8pt">
+				let big = false;
+			</p>
+			<p>
+				&#xa0;
+			</p>
+			<p style="margin-top:8pt">
+				const player = {
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; x: 100, y: 0, w: 30, h: 40,
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; vx: 0, vy: 0,
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; speed: 4,
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; jump: -14,
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; onGround: false
+			</p>
+			<p style="margin-top:8pt">
+				};
+			</p>
+			<p>
+				&#xa0;
+			</p>
+			<p style="margin-top:8pt">
+				const blocks = [
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; { x: 300, y: groundY-100, w:40, h:40, type:"coin", hit:false },
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; { x: 500, y: groundY-100, w:40, h:40, type:"mushroom", hit:false },
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; { x: 700, y: groundY-100, w:40, h:40, type:"coin", hit:false },
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; { x: 900, y: groundY-100, w:40, h:40, type:"mushroom", hit:false }
+			</p>
+			<p style="margin-top:8pt">
+				];
+			</p>
+			<p>
+				&#xa0;
+			</p>
+			<p style="margin-top:8pt">
+				const enemies = [
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; { x: 600, y: groundY - 30, w: 30, h: 30, vx: -1 },
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; { x: 1200, y: groundY - 30, w: 30, h: 30, vx: -1 }
+			</p>
+			<p style="margin-top:8pt">
+				];
+			</p>
+			<p>
+				&#xa0;
+			</p>
+			<p style="margin-top:8pt">
+				const goal = { x: 1800, y: groundY - 120, w: 20, h: 120 };
+			</p>
+			<p>
+				&#xa0;
+			</p>
+			<p style="margin-top:8pt">
+				let left=false, right=false, jump=false;
+			</p>
+			<p>
+				&#xa0;
+			</p>
+			<p style="margin-top:8pt">
+				const coins = [];
+			</p>
+			<p style="margin-top:8pt">
+				const mushrooms = [];
+			</p>
+			<p>
+				&#xa0;
+			</p>
+			<p style="margin-top:8pt">
+				const leftBtn = document.getElementById("left");
+			</p>
+			<p style="margin-top:8pt">
+				const rightBtn = document.getElementById("right");
+			</p>
+			<p style="margin-top:8pt">
+				const jumpBtn = document.getElementById("jump");
+			</p>
+			<p>
+				&#xa0;
+			</p>
+			<p style="margin-top:8pt">
+				leftBtn.ontouchstart = () =&gt; left=true;
+			</p>
+			<p style="margin-top:8pt">
+				leftBtn.ontouchend = () =&gt; left=false;
+			</p>
+			<p style="margin-top:8pt">
+				rightBtn.ontouchstart = () =&gt; right=true;
+			</p>
+			<p style="margin-top:8pt">
+				rightBtn.ontouchend = () =&gt; right=false;
+			</p>
+			<p style="margin-top:8pt">
+				jumpBtn.ontouchstart = () =&gt; jump=true;
+			</p>
+			<p style="margin-top:8pt">
+				jumpBtn.ontouchend = () =&gt; jump=false;
+			</p>
+			<p>
+				&#xa0;
+			</p>
+			<p style="margin-top:8pt">
+				// CLAVIER PC
+			</p>
+			<p style="margin-top:8pt">
+				window.addEventListener("keydown", e =&gt; {
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; if(e.code === "ArrowLeft") left = true;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; if(e.code === "ArrowRight") right = true;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; if(e.code === "Space") jump = true;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; if(e.code === "KeyR" &amp;&amp; (gameOver || win)) resetGame();
+			</p>
+			<p style="margin-top:8pt">
+				});
+			</p>
+			<p style="margin-top:8pt">
+				window.addEventListener("keyup", e =&gt; {
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; if(e.code === "ArrowLeft") left = false;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; if(e.code === "ArrowRight") right = false;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; if(e.code === "Space") jump = false;
+			</p>
+			<p style="margin-top:8pt">
+				});
+			</p>
+			<p>
+				&#xa0;
+			</p>
+			<p style="margin-top:8pt">
+				// SOURIS clic = saut
+			</p>
+			<p style="margin-top:8pt">
+				canvas.addEventListener("mousedown", ()=&gt;{
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; if(!gameOver &amp;&amp; !win &amp;&amp; player.onGround)
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0;&#xa0;&#xa0; player.vy = player.jump;
+			</p>
+			<p style="margin-top:8pt">
+				});
+			</p>
+			<p>
+				&#xa0;
+			</p>
+			<p style="margin-top:8pt">
+				// REJOUER
+			</p>
+			<p style="margin-top:8pt">
+				canvas.addEventListener("touchstart", ()=&gt;{
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; if(gameOver || win) resetGame();
+			</p>
+			<p style="margin-top:8pt">
+				});
+			</p>
+			<p>
+				&#xa0;
+			</p>
+			<p style="margin-top:8pt">
+				function resetGame(){
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; player.x = 100; player.y = 0;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; player.vx = player.vy = 0;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; player.h = 40;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; big = false;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; gameOver = false; win = false;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; score = 0;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; enemies[0].x=600; enemies[1].x=1200;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; coins.length = 0;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; mushrooms.length = 0;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; blocks.forEach(b=&gt;b.hit=false);
+			</p>
+			<p style="margin-top:8pt">
+				}
+			</p>
+			<p>
+				&#xa0;
+			</p>
+			<p style="margin-top:8pt">
+				function collide(a,b){
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; return a.x &lt; b.x+b.w &amp;&amp; a.x+a.w &gt; b.x &amp;&amp;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0; a.y &lt; b.y+b.h &amp;&amp; a.y+a.h &gt; b.y;
+			</p>
+			<p style="margin-top:8pt">
+				}
+			</p>
+			<p>
+				&#xa0;
+			</p>
+			<p style="margin-top:8pt">
+				function update(){
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; if(gameOver || win) return;
+			</p>
+			<p>
+				&#xa0;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; player.vx = left ? -player.speed : right ? player.speed : 0;
+			</p>
+			<p>
+				&#xa0;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; if(jump &amp;&amp; player.onGround){
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0;&#xa0;&#xa0; player.vy = player.jump;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0;&#xa0;&#xa0; player.onGround = false;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; }
+			</p>
+			<p>
+				&#xa0;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; player.vy += gravity;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; player.x += player.vx;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; player.y += player.vy;
+			</p>
+			<p>
+				&#xa0;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; if(player.y + player.h &gt;= groundY){
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0;&#xa0;&#xa0; player.y = groundY - player.h;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0;&#xa0;&#xa0; player.vy = 0;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0;&#xa0;&#xa0; player.onGround = true;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; }
+			</p>
+			<p>
+				&#xa0;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; // BLOCS
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; blocks.forEach(b=&gt;{
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0;&#xa0;&#xa0; // dessus
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0;&#xa0;&#xa0; if(collide(player,b) &amp;&amp; player.vy&gt;0){
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0;&#xa0;&#xa0;&#xa0;&#xa0; player.y = b.y - player.h;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0;&#xa0;&#xa0;&#xa0;&#xa0; player.vy = 0;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0;&#xa0;&#xa0;&#xa0;&#xa0; player.onGround = true;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0;&#xa0;&#xa0; }
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0;&#xa0;&#xa0; // dessous
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0;&#xa0;&#xa0; if(player.vy &lt;0 &amp;&amp;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0; player.y &lt;= b.y + b.h &amp;&amp;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0; player.y + player.h &gt; b.y &amp;&amp;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0; player.x + player.w &gt; b.x &amp;&amp;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0; player.x &lt; b.x + b.w &amp;&amp;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0; !b.hit){
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0;&#xa0;&#xa0;&#xa0;&#xa0; b.hit = true;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0;&#xa0;&#xa0;&#xa0;&#xa0; if(b.type==="coin") coins.push({x:b.x, y:b.y-20}), score++;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0;&#xa0;&#xa0;&#xa0;&#xa0; if(b.type==="mushroom") mushrooms.push({x:b.x, y:b.y-30, vx:1});
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0;&#xa0;&#xa0; }
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; });
+			</p>
+			<p>
+				&#xa0;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; // ENNEMIS
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; enemies.forEach((e,i)=&gt;{
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0;&#xa0;&#xa0; e.x += e.vx;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0;&#xa0;&#xa0; if(collide(player,e)){
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0;&#xa0;&#xa0;&#xa0;&#xa0; if(player.vy&gt;0 &amp;&amp; player.y+player.h - e.y &lt;20){
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0; enemies.splice(i,1);
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0; player.vy=-8;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0;&#xa0;&#xa0;&#xa0;&#xa0; }else gameOver=true;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0;&#xa0;&#xa0; }
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; });
+			</p>
+			<p>
+				&#xa0;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; // CHAMPIGNONS
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; mushrooms.forEach((m,i)=&gt;{
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0;&#xa0;&#xa0; m.x += m.vx;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0;&#xa0;&#xa0; if(collide(player,{...m,w:30,h:30})){
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0;&#xa0;&#xa0;&#xa0;&#xa0; big = true;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0;&#xa0;&#xa0;&#xa0;&#xa0; player.h = 60;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0;&#xa0;&#xa0;&#xa0;&#xa0; mushrooms.splice(i,1);
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0;&#xa0;&#xa0; }
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; });
+			</p>
+			<p>
+				&#xa0;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; // GOAL
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; if(collide(player,goal)) win = true;
+			</p>
+			<p>
+				&#xa0;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; cameraX = player.x - 150;
+			</p>
+			<p style="margin-top:8pt">
+				}
+			</p>
+			<p>
+				&#xa0;
+			</p>
+			<p style="margin-top:8pt">
+				function draw(){
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; ctx.clearRect(0,0,canvas.width,canvas.height);
+			</p>
+			<p>
+				&#xa0;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; // SOL
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; ctx.fillStyle="#6b4f1d";
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; ctx.fillRect(-cameraX, groundY, 3000, 80);
+			</p>
+			<p>
+				&#xa0;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; // BLOCS
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; blocks.forEach(b=&gt;{
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0;&#xa0;&#xa0; ctx.fillStyle = b.type==="coin"?"#8B5A2B":"#FFD700";
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0;&#xa0;&#xa0; ctx.fillRect(b.x-cameraX,b.y,b.w,b.h);
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; });
+			</p>
+			<p>
+				&#xa0;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; // ENNEMIS
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; ctx.fillStyle="#a13d2d";
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; enemies.forEach(e=&gt;ctx.fillRect(e.x-cameraX,e.y,e.w,e.h));
+			</p>
+			<p>
+				&#xa0;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; // CHAMPIGNONS
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; ctx.fillStyle="red";
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; mushrooms.forEach(m=&gt;ctx.fillRect(m.x-cameraX,m.y,30,30));
+			</p>
+			<p>
+				&#xa0;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; // PIÈCES
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; ctx.fillStyle="gold";
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; coins.forEach(c=&gt;{
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0;&#xa0;&#xa0; ctx.beginPath();
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0;&#xa0;&#xa0; ctx.arc(c.x-cameraX,c.y,8,0,Math.PI*2);
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0;&#xa0;&#xa0; ctx.fill();
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; });
+			</p>
+			<p>
+				&#xa0;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; // MARIO
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; ctx.fillStyle="red";
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; ctx.fillRect(player.x-cameraX,player.y,player.w,player.h);
+			</p>
+			<p>
+				&#xa0;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; // SCORE
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; ctx.fillStyle="white";
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; ctx.font="20px Arial";
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; ctx.fillText("Score: "+score, 100,50);
+			</p>
+			<p>
+				&#xa0;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; // GAME OVER / WIN
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; if(gameOver || win){
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0;&#xa0;&#xa0; ctx.fillStyle="rgba(0,0,0,0.6)";
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0;&#xa0;&#xa0; ctx.fillRect(0,0,canvas.width,canvas.height);
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0;&#xa0;&#xa0; ctx.fillStyle="white";
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0;&#xa0;&#xa0; ctx.font="36px Arial";
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0;&#xa0;&#xa0; ctx.textAlign="center";
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0;&#xa0;&#xa0; ctx.fillText(win?"NIVEAU TERMINÉ":"GAME OVER",canvas.width/2,canvas.height/2);
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0;&#xa0;&#xa0; ctx.font="20px Arial";
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0;&#xa0;&#xa0; ctx.fillText("Touchez l’écran ou appuyez sur R pour rejouer",canvas.width/2,canvas.height/2+40);
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0; }
+			</p>
+			<p style="margin-top:8pt">
+				}
+			</p>
+			<p>
+				&#xa0;
+			</p>
+			<p style="margin-top:8pt">
+				(function loop(){ update(); draw(); requestAnimationFrame(loop); })();
+			</p>
+			<p style="margin-top:8pt">
+				&lt;/script&gt;
+			</p>
+			<p>
+				&#xa0;
+			</p>
+			<p style="margin-top:8pt">
+				&lt;/body&gt;
+			</p>
+			<p style="margin-top:8pt">
+				&lt;/html&gt;
+			</p>
+			<p style="margin-top:8pt">
+				&#xa0;
+			</p>
+	<p style="bottom: 10px; right: 10px; position: absolute;"><a href="https://wordtohtml.net/?utm_source=wth_free_doc_conversion_link&utm_medium=external" target="_blank" style="font-size:11px; color: #d0d0d0">Converti en HTML avec WordToHTML.net</a><span style="font-size:11px; color: #d0d0d0"> | </span><a href="https://documentconverter.pro/?utm_source=wth_free_doc_conversion_link&utm_medium=external" target="_blank" style="font-size:11px; color: #d0d0d0">Convertisseur de documents pour Windows</a></p>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/vcd15cbe7772f49c399c6a5babf22c1241717689176015" integrity="sha512-ZpsOmlRQV6y907TI0dKBHq9Md29nnaEIPlkf84rnaERnq6zvWvPUqr2ft8M1aS28oN72PdrCzSjY4U6VaAw1EQ==" data-cf-beacon='{"version":"2024.11.0","token":"4581d6a58cf94e929fad52deda295622","r":1,"server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
